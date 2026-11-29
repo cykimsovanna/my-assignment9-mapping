@@ -272,7 +272,7 @@ ui <- page_navbar(
         theme = "primary"
       ),
       value_box(
-        title = "Median Selected Measure",
+        title = textOutput("vb_map_metric_title"),
         value = textOutput("vb_map_median"),
         showcase = bs_icon("bar-chart-line-fill"),
         theme = "secondary"
@@ -388,6 +388,10 @@ server <- function(input, output, session) {
     nrow(filtered_map_sf())
   })
   
+  output$vb_map_metric_title <- renderText({
+    paste("Median", get_metric_label(input$map_metric))
+  })
+  
   output$vb_map_median <- renderText({
     sf_obj <- filtered_map_sf()
     if (nrow(sf_obj) == 0) return("N/A")
@@ -428,7 +432,7 @@ server <- function(input, output, session) {
     )
     
     leaflet(sf_obj) %>%
-      addProviderTiles(providers$CartoDB.Positron) %>%
+      addTiles() %>%
       addPolygons(
         fillColor = ~pal(vals),
         weight = 1.5,
@@ -571,6 +575,7 @@ server <- function(input, output, session) {
       aes(
         x = open_year,
         y = .data[[metric_col]],
+        group = 1,
         text = paste0(
           "Year: ", open_year,
           "<br>", y_label, ": ", format(.data[[metric_col]], big.mark = ",")
